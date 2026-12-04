@@ -61,7 +61,7 @@ Full details are in [`docs/Milestone-2.1-Feature-and-Workflow.md`](docs/Mileston
 | Language | Kotlin |
 | UI | Jetpack Compose with Material 3 |
 | Local database | Room over SQLite, behind a repository interface; the schema is versioned and exported to `app/schemas/` |
-| Minimum Android version | Android 16 (API 36); the app installs only on Android 16 or newer |
+| Minimum Android version | Android 12 (API 31) or newer |
 | Build | Android Gradle Plugin 9.4.1, Gradle 9.8.1 (wrapper included), KSP |
 | Development | Android Studio on Windows 11, tested on a physical Android 16 phone |
 | Source control | Git and GitHub |
@@ -132,7 +132,7 @@ AI tools are permitted in this course, and the team is responsible for being abl
 ### What you need
 
 - A computer with **Android Studio** (a current release) and the **Android SDK Platform 36 (Android 16)** installed from the SDK Manager, plus the platform tools (`adb`).
-- An **Android 16 phone** with Developer options and USB debugging switched on, connected with a data cable. An Android 16 emulator also works, but the project was only tested on a phone.
+- An **Android 12 (API 31) or newer phone** with Developer options and USB debugging switched on, connected with a data cable. An emulator also works, but the project was only tested on an Android 16 phone.
 - **Git**.
 
 ### Run it from Android Studio
@@ -172,7 +172,7 @@ The test counts above are the ones recorded in [`SPRINT_LOG.md`](SPRINT_LOG.md);
 
 ## ⚠️ Known limitations
 
-- **Android 16 or newer only.** The app will not install on older versions. Only one phone model (Motorola moto g stylus 2025) was used for testing; there was no emulator or tablet testing.
+- **Android 12 (API 31) or newer.** The app will not install on older versions. Only one phone model (Motorola moto g stylus 2025, Android 16) was used for testing; there was no emulator or tablet testing.
 - **Phase 2 and 3 are not built:** no accounts, no cloud sync, no OCR or AI, no location, no voice notes, no web clipper, no database encryption. See [`docs/Backlog.md`](docs/Backlog.md).
 - **After Android stops the app in the background**, it reopens on the notes list; an unfinished draft, open dialogs, the search text and the filters are lost. Rotating the phone is handled.
 - **Case-insensitive matching works only for ASCII letters** in search, tags and category names ("Ção" and "ção" count as different).

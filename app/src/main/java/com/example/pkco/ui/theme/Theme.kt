@@ -12,7 +12,7 @@ fun PkcoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    // minSdk is 36, so dynamic color (Android 12+) is always available.
+    // Dynamic color needs Android 12 (API 31); minSdk is 31, so it is always available.
     val context = LocalContext.current
     val colorScheme =
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)

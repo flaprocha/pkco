@@ -7,7 +7,7 @@ PKCO (Personal Knowledge and Context Organizer) is a native Android notes app fo
 - Android Gradle Plugin 9.4.1, Gradle 9.8.1 (wrapper), KSP 2.3.12
 - Compose BOM 2026.06.01, activity-compose 1.13.0, lifecycle-runtime-ktx, lifecycle-runtime-compose and lifecycle-viewmodel-compose 2.10.0
 - Room 2.8.5 (runtime, ktx, compiler via KSP)
-- minSdk = compileSdk = targetSdk = 36 (Android 16). Newer Compose (1.12+) and Lifecycle (2.11+) need compileSdk 37, so they are held back.
+- minSdk = 31 (Android 12); compileSdk = targetSdk = 36 (Android 16). Newer Compose (1.12+) and Lifecycle (2.11+) need compileSdk 37, so they are held back.
 - Versions live in `gradle/libs.versions.toml`. Single module `app`, package `com.example.pkco`.
 - Application ID (Sprint 10): `io.github.flaprocha.pkco`. `namespace` and every Kotlin package stay `com.example.pkco` (R class, schema folder `app/schemas/com.example.pkco.data.PkcoDatabase/`, test packages); never package-rename. The installed app is `io.github.flaprocha.pkco`; launch component `io.github.flaprocha.pkco/com.example.pkco.MainActivity`.
 
@@ -33,7 +33,7 @@ Out of scope: Phase 2 (authentication, cloud sync, OCR/AI extraction, automatic 
 - Tests: `app/src/androidTest/.../data/RoomNoteRepositoryTest.kt`, in-memory database, run with `connectedDebugAndroidTest`.
 
 ## UI (Sprints 3 to 5)
-- Package `com.example.pkco.ui.notes`: `NotesViewModel`, `NotesApp`, `NoteListScreen`, `NoteViewScreen`, `NoteFormScreen` (shared by create and edit), `CategoryDropdown`, `TagEditor`, `CategoryNameDialog`, `CategoriesScreen`, `NoteLabels`; theme in `ui/theme/`. `MainActivity` calls `setRecentsScreenshotEnabled(false)` (the recents screen shows no note content; normal screenshots and no FLAG_SECURE) and sets `PkcoTheme { NotesApp() }`.
+- Package `com.example.pkco.ui.notes`: `NotesViewModel`, `NotesApp`, `NoteListScreen`, `NoteViewScreen`, `NoteFormScreen` (shared by create and edit), `CategoryDropdown`, `TagEditor`, `CategoryNameDialog`, `CategoriesScreen`, `NoteLabels`; theme in `ui/theme/`. `MainActivity` calls `enableEdgeToEdge()` and sets `PkcoTheme { NotesApp() }` (no FLAG_SECURE).
 - `NotesViewModel.Factory` (a `ViewModelProvider.Factory`) builds `RoomNoteRepository(PkcoDatabase.getInstance(application))`. No DI library.
 - No navigation library: the sealed `Screen` (`List`, `Create`, `View(noteId)`, `Edit(noteId)`, `Categories`) is a StateFlow in the ViewModel; `NotesApp` switches on it. `selectedNote` observes the View/Edit note through `observeNote` and returns to the list when it is gone.
 - Back (BackHandler): Edit -> View, View -> List, Create -> List, Categories -> List. Leaving a form discards the draft, which lives in `rememberSaveable` state. Delete asks in an AlertDialog ("permanently deleted and cannot be recovered"), then deletes permanently.
@@ -66,12 +66,18 @@ Each query word is matched case-insensitively with partial matches; points add u
 
 ## Sprint 12
 - App icon (original vector artwork, no PNGs): adaptive icons `res/mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml` (same content: background `@color/ic_launcher_background`, foreground `@drawable/ic_launcher_foreground`, monochrome `@drawable/ic_launcher_monochrome` for themed icons), color `res/values/ic_launcher_background.xml` (#0F766E), and the two 108 dp vectors in `res/drawable/`. The manifest `<application>` has `android:icon="@mipmap/ic_launcher"` and `android:roundIcon="@mipmap/ic_launcher_round"`.
-- versionCode 1, versionName "0.1.0" (unchanged).
+- versionCode and versionName were not changed in Sprint 12 (then 1 and "0.1.0"; see Sprint 14).
 
 ## Sprint 13
 - Horizontal insets in one place: the root `Box` in `NotesApp` has `background(MaterialTheme.colorScheme.background)` (fills the whole window, including the strips beside the bars) and then `windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))`. It covers every screen inside it: list, view, create/edit form, Categories, read-error screen, centered progress and the Snackbar host. The padding consumes those insets, so the Scaffolds, TopAppBars, the Snackbar's `navigationBarsPadding` and the read-error screen's `safeDrawingPadding` add no second horizontal padding.
 - Vertical and keyboard behaviour unchanged: each screen still applies its top/bottom insets as before; the Sprint 11 landscape form (`verticalScroll` after `imePadding`, Body `heightIn(min = 160.dp)`) and portrait are unchanged. `MainActivity` still calls `enableEdgeToEdge()`.
 - Test: `ui/notes/ListLandscapeInsetsUiTest` forces landscape and reverse landscape on the list and checks that the search field lies between the left and right system bar and cutout insets (fails without the fix on the Moto with 3-button navigation; trivially passes when there are no side insets). Other screens are checked by hand.
+
+## Sprint 14
+- minSdk 31 (Android 12 to 16) so the Play testers' phones can install the app; compileSdk and targetSdk stay 36. versionCode 2, versionName "0.1.1".
+- Recents-screen hiding (`setRecentsScreenshotEnabled(false)`) was removed on purpose (decision by Felipe); the recents screen may show note content. No FLAG_SECURE, no replacement.
+- Dynamic color is unchanged: `PkcoTheme` always uses `dynamicLightColorScheme` / `dynamicDarkColorScheme` (Android 12+, so available on every supported version); no fallback scheme.
+- `lintDebug` reports no NewApi, InlinedApi or ObsoleteSdkInt issue; no dependency needs a minSdk above 31.
 
 ## Known issues
 - Process death (Android killing the app in the background) reopens on the list; drafts, dialogs, search text and filters are lost.
@@ -85,6 +91,8 @@ Each query word is matched case-insensitively with partial matches; points add u
 - Dropdown menus (category picker, list filters) close on rotation; only dialogs are kept.
 - Limits apply while typing only: a longer title or body saved before Sprint 7 is cut to the limit at the first keystroke in the Edit form.
 - Touch targets rely on Material 3's 48 dp minimum interactive size; not checked with an accessibility scanner.
+- Tested only on Android 16 (Moto g stylus 2025); Android 12 to 15 covered by lint and by testers' reports.
+- The recents screen may show a preview of note content (feature removed in Sprint 14).
 - Insets are tested automatically only on the list's search field (`ListLandscapeInsetsUiTest`); the other screens are verified by hand. 3-button navigation was tested; gesture navigation and tablets were not.
 
 ## Build, test, install (PowerShell, repo root)
